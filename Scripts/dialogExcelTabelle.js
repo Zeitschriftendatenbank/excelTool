@@ -822,3 +822,13 @@ function __excelReadUserFile(o) {
         return utility.sentDataToDialog(lines.join('\n'));
     } catch (e) { alert('__excelReadUserFile: ' + e.name + ': ' + e.message); }
 }
+
+var WinIBWPlugins = typeof WinIBWPlugins === 'undefined' ? [] : WinIBWPlugins;
+
+WinIBWPlugins.push({
+    id: 'excelTool',
+    requires: [],
+    isReady: function () {
+        return typeof excelTabelle === 'function';
+    }
+});
