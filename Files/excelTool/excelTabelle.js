@@ -124,7 +124,7 @@ async function onCancel() {
 
 async function separator(sep) {
     try {
-        if (typeof sep === 'undefined' || sep === null || !isString(sep)) {
+        if (typeof sep === 'undefined' || sep === null || typeof sep !== 'string') {
             sep = await getProfileString('Exceltool', 'Separator', ',');
             const select = document.getElementById('idSeparator');
             // If parameter provided, set select and return
