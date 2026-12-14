@@ -46,8 +46,8 @@ async function onLoad() {
         const startBtn = document.getElementById('idButtonStart');
         if (startBtn && typeof startBtn.focus === 'function') startBtn.focus();
         userAuswahlElement = document.getElementById('idAuswahlZeilen');
-        await trennzeichen();
-        await separator();
+        await trennzeichen(',');
+        await separator(',');
         await loadDefsInDefinitions();
         // always try to read the user's personal definitions (may be absent) without throwing
                 if (userAuswahlElement) {
@@ -124,20 +124,19 @@ async function onCancel() {
 
 async function separator(sep) {
     try {
-        if (typeof sep === 'undefined' || sep === null) {
+        if (typeof sep === 'undefined' || sep === null || !isString(sep)) {
             sep = await getProfileString('Exceltool', 'Separator', ',');
             const select = document.getElementById('idSeparator');
             // If parameter provided, set select and return
-            const strSeparator = sep;
             if (select) {
                 for (let k = 0; k < select.options.length; k++) {
-                    if (select.options[k].value === strSeparator) {
+                    if (select.options[k].value === sep) {
                         select.selectedIndex = k;
                         break;
                     }
                 }
             }
-            return strSeparator;
+            return sep;
         }
         await writeProfileString('Exceltool', 'Separator', sep);
     } catch (error) {
@@ -149,7 +148,7 @@ async function trennzeichen(tr) {
     try {
         const select = document.getElementById('idTextboxTrennzeichen');
         // If no parameter, get from UI or profile
-        if (typeof tr === 'undefined' || tr === null) {
+        if (typeof tr === 'undefined' || tr === null  || typeof tr !== 'string') {
             tr = await getProfileString('Exceltool', 'Trennzeichen', ',');
         }
         await writeProfileString('Exceltool', 'Trennzeichen', tr);
@@ -241,6 +240,9 @@ function findValue(o, v) {
 async function waehleKonfigurationstabelle(auswahlTabelle) {
     const tbl = document.getElementById('idTabelle');
     if (tbl) tbl.selectedIndex = findValue(tbl.options, auswahlTabelle);
+    if( !auswahlTabelle || typeof auswahlTabelle !== 'string') {
+        auswahlTabelle = 'Standardtabelle';
+    }
     await writeProfileString('Exceltool', 'Typ_Tabelle', auswahlTabelle);
     await ladeKonfigurationstabelle(auswahlTabelle);
 }
