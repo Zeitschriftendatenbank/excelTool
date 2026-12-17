@@ -34,6 +34,7 @@ Behavior and defaults
 ---------------------
 - Last-used user config filename is stored in profile key `Exceltool.LastUserFile`.
 - Default user config name: `csvDefinitionUser.txt`.
+- On dialog startup, a missing `ProfD\\user` folder or last-used config file leaves the personal configuration empty without showing a missing-file alert.
 - Separator/format choices are controlled by profile keys (`Separator`, `Trennzeichen`).
 
 Configuration syntax (summary)

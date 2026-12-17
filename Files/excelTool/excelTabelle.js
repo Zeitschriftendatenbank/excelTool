@@ -49,23 +49,29 @@ async function onLoad() {
         await trennzeichen(',');
         await separator(',');
         await loadDefsInDefinitions();
-        // always try to read the user's personal definitions (may be absent) without throwing
-                if (userAuswahlElement) {
-                    // load last used filename from profile (fallback to csvDefinitionUser.txt)
-                    var lastFile = await getProfileString('Exceltool', 'LastUserFile', 'csvDefinitionUser.txt');
-                    // ensure hidden input for last filename exists so save knows the target
-                    var inp = document.getElementById('idSaveAsFileName');
-                    if (!inp) { inp = document.createElement('input'); inp.type = 'hidden'; inp.id = 'idSaveAsFileName'; inp.name = 'idSaveAsFileName'; form.appendChild(inp); }
-                    inp.value = lastFile;
-                userAuswahlElement.value = await getFileContent('ProfD', 'user\\\\' + lastFile, true, true);
-                userAuswahl = userAuswahlElement.value;
-                // create and sync hidden field used by runScript to send textarea content
-                var hidden = document.getElementById('hid_idAuswahlZeilen');
-                if (!hidden) { hidden = document.createElement('input'); hidden.type = 'hidden'; hidden.id = 'hid_idAuswahlZeilen'; hidden.name = 'idAuswahlZeilen'; form.appendChild(hidden); }
-                hidden.value = escapeForExeScript(userAuswahlElement.value);
-                userAuswahlElement.addEventListener('input', function () { hidden.value = escapeForExeScript(this.value); });
-                // indicate which user file was loaded (same behaviour as opening via button)
-                var lbl = document.getElementById('idLabelAuswahl'); if (lbl) lbl.innerHTML = 'Auswahl geladen: ' + lastFile;
+        // Load the last personal definition only when it exists; the user folder may not exist yet.
+        if (userAuswahlElement) {
+            var lastFile = await getProfileString('Exceltool', 'LastUserFile', 'csvDefinitionUser.txt');
+            var inp = document.getElementById('idSaveAsFileName');
+            if (!inp) { inp = document.createElement('input'); inp.type = 'hidden'; inp.id = 'idSaveAsFileName'; inp.name = 'idSaveAsFileName'; form.appendChild(inp); }
+            inp.value = lastFile;
+
+            var userFiles = await runScript('__excelLoadFilesInUser()');
+            var fileExists = typeof userFiles === 'string' && userFiles.split('\n').indexOf(lastFile) !== -1;
+            userAuswahlElement.value = fileExists
+                ? await getFileContent('ProfD', 'user\\' + lastFile, true, true)
+                : '';
+            userAuswahl = userAuswahlElement.value;
+
+            var hidden = document.getElementById('hid_idAuswahlZeilen');
+            if (!hidden) { hidden = document.createElement('input'); hidden.type = 'hidden'; hidden.id = 'hid_idAuswahlZeilen'; hidden.name = 'idAuswahlZeilen'; form.appendChild(hidden); }
+            hidden.value = escapeForExeScript(userAuswahlElement.value);
+            userAuswahlElement.addEventListener('input', function () { hidden.value = escapeForExeScript(this.value); });
+
+            var lbl = document.getElementById('idLabelAuswahl');
+            if (lbl) lbl.innerHTML = fileExists
+                ? 'Auswahl geladen: ' + lastFile
+                : 'Keine persönliche Auswahl gefunden.';
         }
         // read selected table type from profile and load that configuration (falls back to default in loader)
         const tabTyp = await getProfileString('Exceltool', 'Typ_Tabelle', 'Standardtabelle');
